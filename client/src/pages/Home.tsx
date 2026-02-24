@@ -5,6 +5,7 @@ import { ArrowRight, BookOpen, Trophy, Clock, Star } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 export default function Home() {
   const { data: sections, isLoading, error } = useSections();

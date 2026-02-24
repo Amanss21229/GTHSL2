@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { insertSectionSchema, insertSubsectionSchema, insertTestSchema, sections, subsections, tests, questions, userAttempts } from './schema';
-import { users } from './models/auth';
 
 export const errorSchemas = {
   validation: z.object({

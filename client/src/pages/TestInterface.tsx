@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Loader2, CheckCircle, Clock, AlertTriangle } from "lucide-react";
+import { Loader2, CheckCircle, Clock, AlertTriangle, Trophy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/hooks/use-auth";
@@ -112,7 +112,7 @@ export default function TestInterface() {
       <div className="flex items-center justify-center min-h-[80vh]">
         <Card className="max-w-md w-full p-8 text-center space-y-6 shadow-2xl">
           <div className="w-20 h-20 bg-green-100 dark:bg-green-900/20 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center mx-auto mb-6">
-            <TrophyIcon className="w-10 h-10" />
+            <Trophy className="w-10 h-10" />
           </div>
           <h2 className="text-3xl font-display font-bold">Test Submitted!</h2>
           <p className="text-muted-foreground">
