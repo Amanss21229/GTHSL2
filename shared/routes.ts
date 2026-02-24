@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { insertSectionSchema, insertSubsectionSchema, insertTestSchema, sections, subsections, tests, questions } from './schema';
+import { insertSectionSchema, insertSubsectionSchema, insertTestSchema, sections, subsections, tests, questions, userAttempts } from './schema';
+import { users } from './models/auth';
 
 export const errorSchemas = {
   validation: z.object({
@@ -79,7 +80,9 @@ export const api = {
       path: '/api/attempts/:id/answers' as const,
       input: z.object({
         questionId: z.number(),
-        selectedOption: z.number().min(1).max(4),
+        selectedOption: z.number().nullable(),
+        status: z.enum(['saved', 'review', 'skipped']),
+        timeSpentSeconds: z.number(),
       }),
       responses: {
         200: z.object({ success: z.boolean() }),
@@ -89,9 +92,37 @@ export const api = {
     finish: {
       method: 'POST' as const,
       path: '/api/attempts/:id/finish' as const,
+      input: z.object({
+        timeTakenSeconds: z.number(),
+      }),
       responses: {
-        200: z.object({ score: z.number(), total: z.number() }),
+        200: z.custom<typeof userAttempts.$inferSelect>(),
         401: errorSchemas.unauthorized,
+      }
+    },
+    get: {
+      method: 'GET' as const,
+      path: '/api/attempts/:id' as const,
+      responses: {
+        200: z.custom<typeof userAttempts.$inferSelect & { 
+          test: typeof tests.$inferSelect,
+          answers: (typeof questions.$inferSelect & { userSelected: number | null })[]
+        }>(),
+        404: errorSchemas.notFound,
+      }
+    }
+  },
+  leaderboard: {
+    get: {
+      method: 'GET' as const,
+      path: '/api/tests/:id/leaderboard' as const,
+      responses: {
+        200: z.array(z.object({
+          rank: z.number(),
+          username: z.string(),
+          score: z.number(),
+          timeTakenSeconds: z.number(),
+        })),
       }
     }
   }
@@ -108,6 +139,3 @@ export function buildUrl(path: string, params?: Record<string, string | number>)
   }
   return url;
 }
-
-export type SectionResponse = z.infer<typeof api.sections.list.responses[200]>;
-export type TestResponse = z.infer<typeof api.tests.get.responses[200]>;

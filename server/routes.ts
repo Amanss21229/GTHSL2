@@ -66,10 +66,20 @@ export async function registerRoutes(
     }
   });
 
+  app.get(api.attempts.get.path, isAuthenticated, async (req, res) => {
+    try {
+      const attempt = await storage.getAttempt(Number(req.params.id));
+      if (!attempt) return res.status(404).json({ message: "Attempt not found" });
+      res.json(attempt);
+    } catch (e) {
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  });
+
   app.post(api.attempts.submitAnswer.path, isAuthenticated, async (req, res) => {
     try {
       const input = api.attempts.submitAnswer.input.parse(req.body);
-      await storage.submitAnswer(Number(req.params.id), input.questionId, input.selectedOption);
+      await storage.submitAnswer(Number(req.params.id), input.questionId, input.selectedOption, input.status, input.timeSpentSeconds);
       res.json({ success: true });
     } catch (e) {
       if (e instanceof z.ZodError) {
@@ -81,8 +91,18 @@ export async function registerRoutes(
 
   app.post(api.attempts.finish.path, isAuthenticated, async (req, res) => {
     try {
-      const attempt = await storage.finishAttempt(Number(req.params.id));
-      res.json({ score: attempt.score ?? 0, total: 720 }); // Mock total for NEET (180 * 4)
+      const input = api.attempts.finish.input.parse(req.body);
+      const attempt = await storage.finishAttempt(Number(req.params.id), input.timeTakenSeconds);
+      res.json(attempt);
+    } catch (e) {
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  });
+
+  app.get(api.leaderboard.get.path, async (req, res) => {
+    try {
+      const leaderboard = await storage.getLeaderboard(Number(req.params.id));
+      res.json(leaderboard);
     } catch (e) {
       res.status(500).json({ message: "Internal Server Error" });
     }
